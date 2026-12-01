@@ -26,9 +26,18 @@ it in the widget.
 The launchers start PowerShell with an execution-policy bypass for that
 process; they do not change the system execution policy.
 
+## Download
+
+QuickKey is currently distributed as source code; there is no installer or
+executable. For a versioned download, open the
+[GitHub Releases](https://github.com/IqbalSHD/QuickKey/releases) page, choose a
+release, and download its **Source code (zip)** archive. Extract it, then
+follow the setup steps below.
+
 ## Getting started
 
-1. Clone the repository or download and extract it to a folder on your PC.
+1. Download and extract a source archive as described above, or clone the
+   repository into a folder on your PC.
 2. Open `configure-items.vbs`.
 3. Choose 1–10 buttons and enter a value for each one. The entries are masked.
 4. Scroll below the values and choose **Normal copy** or **Copy with a secret
