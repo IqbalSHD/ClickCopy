@@ -21,7 +21,16 @@ if (-not $compiler) {
 $outputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $packageDirectory = Join-Path $outputDirectory 'QuickKey'
 $archivePath = Join-Path $outputDirectory "QuickKey-$Version-windows.zip"
-if ((Test-Path -LiteralPath $packageDirectory) -or (Test-Path -LiteralPath $archivePath)) {
+$productVersion = $Version -replace '^v', ''
+$installerName = "QuickKey-setup-$productVersion.exe"
+$installerPath = Join-Path $outputDirectory $installerName
+if (Test-Path -LiteralPath $outputDirectory -PathType Container) {
+    $existingOutput = @(Get-ChildItem -LiteralPath $outputDirectory -Force)
+    if ($existingOutput.Count -gt 0) {
+        throw "The output directory must be empty: $outputDirectory"
+    }
+}
+if ((Test-Path -LiteralPath $outputDirectory) -and -not (Test-Path -LiteralPath $outputDirectory -PathType Container)) {
     throw "The output already exists. Choose a new empty output directory: $outputDirectory"
 }
 
@@ -43,6 +52,7 @@ $files = @(
     'LICENSE',
     'README.md',
     'SECURITY.md',
+    'QuickKeyInstaller.cs',
     'QuickKeyLauncher.cs',
     'build-release.ps1',
     'configure-items.ps1',
@@ -74,4 +84,25 @@ Compress-Archive -Path $packageDirectory -DestinationPath $archivePath -Compress
 if (-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {
     throw "The release archive was not created: $archivePath"
 }
-Write-Output $archivePath
+
+$installerSource = Join-Path $PSScriptRoot 'QuickKeyInstaller.cs'
+$resourceArgument = "/resource:$archivePath,QuickKeyInstaller.package.zip"
+$installerArguments = @(
+    '/nologo',
+    '/target:winexe',
+    '/reference:System.Windows.Forms.dll',
+    '/reference:System.IO.Compression.dll',
+    "/win32icon:$iconPath",
+    $resourceArgument,
+    "/out:$installerPath",
+    $installerSource
+)
+& $compiler @installerArguments
+if ($LASTEXITCODE -ne 0) {
+    throw "Failed to build $installerName."
+}
+
+$checksum = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$checksumPath = Join-Path $outputDirectory 'SHA256SUMS.txt'
+Set-Content -LiteralPath $checksumPath -Value ("{0}  {1}" -f $checksum, $installerName) -Encoding ASCII
+Write-Output $installerPath

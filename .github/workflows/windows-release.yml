@@ -43,22 +43,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
-          $archive = Join-Path $env:RUNNER_TEMP "quickkey-release\QuickKey-$tag-windows.zip"
+          $version = $tag -replace '^v', ''
+          $outputDirectory = Join-Path $env:RUNNER_TEMP 'quickkey-release'
+          $installer = Join-Path $outputDirectory "QuickKey-setup-$version.exe"
+          $checksums = Join-Path $outputDirectory 'SHA256SUMS.txt'
+          if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+            throw "Setup installer was not created: $installer"
+          }
+          if (-not (Test-Path -LiteralPath $checksums -PathType Leaf)) {
+            throw "Checksum file was not created: $checksums"
+          }
           $notes = @"
-          QuickKey $tag is a source-visible Windows preview package.
+          QuickKey $tag is a source-visible Windows setup preview.
 
           ## Download and setup
 
-          Download and extract `QuickKey-$tag-windows.zip`. Keep all files together. Run `QuickKey-Configure.exe` to configure values, then run `QuickKey.exe` to show the widget. Use `install-startup.cmd` if you want it to start when you sign in.
+          Download and run `QuickKey-setup-$version.exe`. It installs QuickKey for the current Windows user without administrator access, creates Start Menu shortcuts, and offers to open configuration. You may run `install-startup.cmd` from the installed folder if you want QuickKey to start when you sign in.
 
-          The EXE files are launchers; the included PowerShell scripts and assets are required. This is not a standalone single-file application.
+          The setup EXE embeds and installs the launcher EXEs, PowerShell scripts, and assets that QuickKey needs. The installed widget still uses those files together.
 
           ## Requirements and security
 
-          Requires Windows 10 or 11, Windows PowerShell 5.1, and Windows Script Host. The launchers are unsigned and may show Windows warnings. Review the published source before running them. Organization policies may block PowerShell.
+          Requires Windows 10 or 11, Windows PowerShell 5.1, and Windows Script Host. The setup EXE is unsigned and may show Windows warnings. Review the published source before running it. Organization policies may block PowerShell.
 
           Automated regression tests passed in the release workflow. The widget, clipboard, and startup have not been manually verified on a clean Windows profile for this preview.
 
           Report security concerns using the repository's private vulnerability-reporting option.
           "@
-          gh release create $tag $archive --target $env:GITHUB_SHA --prerelease --title "QuickKey $tag Preview" --notes $notes
+          gh release create $tag $installer $checksums --target $env:GITHUB_SHA --prerelease --title "QuickKey $tag Setup Preview" --notes $notes

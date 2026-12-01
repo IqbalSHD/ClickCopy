@@ -30,34 +30,34 @@ process; they do not change the system execution policy.
 
 For a versioned Windows package, open the
 [GitHub Releases](https://github.com/IqbalSHD/QuickKey/releases) page and
-download `QuickKey-<version>-windows.zip`. Extract the entire folder, then run
-`QuickKey-Configure.exe` to add your values and `QuickKey.exe` to open the
-widget.
+download and run `QuickKey-setup-<version>.exe`. Setup installs QuickKey for
+the current Windows user without administrator access, creates Start Menu
+shortcuts, and offers to open configuration. The matching `SHA256SUMS.txt`
+release asset contains the installer's SHA-256 checksum.
 
-The EXE files are launchers; the included PowerShell scripts and assets are
-required. Keep them together in the extracted folder. The launchers are
-unsigned, so Windows may show a warning. Review the source before running the
-package. Organization policies may block PowerShell.
+The installer is unsigned, so Windows may show a warning. Review the source
+before running it. Organization policies may block PowerShell.
 
 GitHub also provides a **Source code (zip)** archive on each release page for
 people who want the source files without the compiled launchers.
 
 ## Getting started
 
-1. Download and extract the Windows package as described above, or download
-   the source archive or clone the repository.
-2. In the Windows package, open `QuickKey-Configure.exe`. For a source-only
-   archive or repository clone, open `configure-items.vbs`.
+1. Download and run the Windows setup as described above, or download the
+   source archive or clone the repository.
+2. From the Start Menu, open **Configure QuickKey**. For a source-only archive
+   or repository clone, open `configure-items.vbs`.
 3. Choose 1–10 buttons and enter a value for each one. The entries are masked.
 4. Scroll below the values and choose **Normal copy** or **Copy with a secret
    trigger**. For a secret trigger, select the required click and optionally
    record up to two additional inputs.
 5. Select **Save and restart**. QuickKey opens with your buttons.
-6. To start QuickKey automatically at sign-in, run `install-startup.cmd`.
+6. To start QuickKey automatically at sign-in, run `install-startup.cmd` from
+   the installed or source folder.
 
-Open `QuickKey.exe` from the Windows package or `start-widget.vbs` from a
-source-only folder to start the widget manually. Windows must finish signing
-in before the widget can appear.
+Open **QuickKey** from the Start Menu or `start-widget.vbs` from a source-only
+folder to start the widget manually. Windows must finish signing in before the
+widget can appear.
 
 ## Using QuickKey
 
@@ -105,8 +105,10 @@ QuickKey is not a replacement for a password manager.
 ## Uninstall
 
 Exit the widget. If startup was enabled, press **Win+R**, enter `shell:startup`
-and remove the **QuickKey** shortcut. Remove the project folder. To delete
-your saved values too, delete `%LOCALAPPDATA%\QuickKey` separately.
+and remove the **QuickKey** shortcut. Delete the **QuickKey** folder from
+Start Menu > Programs and `%LOCALAPPDATA%\Programs\QuickKey`. To delete your
+saved values too, delete `%LOCALAPPDATA%\QuickKey` separately. Setup does not
+include an automatic uninstaller.
 
 If you move the project, remove the old startup shortcut and run
 `install-startup.cmd` from the new location.
@@ -114,7 +116,8 @@ If you move the project, remove the old startup shortcut and run
 ## Troubleshooting
 
 - If the widget is hidden, click its notification-area icon. If it is not
-  running, open `start-widget.vbs`.
+  running, open **QuickKey** from the Start Menu or `start-widget.vbs` from a
+  source-only folder.
 - If copying fails, close any application holding the clipboard and try again.
 - If settings cannot be decrypted, restore the original Windows account or
   remove the saved settings and configure your values again.
