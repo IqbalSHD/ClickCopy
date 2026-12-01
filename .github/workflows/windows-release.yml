@@ -1,0 +1,64 @@
+name: Windows release
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run Windows tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run regression tests
+        shell: powershell
+        run: .\tests\run-tests.ps1
+
+  release:
+    name: Build and publish Windows package
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows package
+        shell: powershell
+        run: |
+          $outputDirectory = Join-Path $env:RUNNER_TEMP 'quickkey-release'
+          .\build-release.ps1 -Version $env:GITHUB_REF_NAME -OutputDirectory $outputDirectory
+      - name: Publish GitHub release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $archive = Join-Path $env:RUNNER_TEMP "quickkey-release\QuickKey-$tag-windows.zip"
+          $notes = @"
+          QuickKey $tag is a source-visible Windows preview package.
+
+          ## Download and setup
+
+          Download and extract `QuickKey-$tag-windows.zip`. Keep all files together. Run `QuickKey-Configure.exe` to configure values, then run `QuickKey.exe` to show the widget. Use `install-startup.cmd` if you want it to start when you sign in.
+
+          The EXE files are launchers; the included PowerShell scripts and assets are required. This is not a standalone single-file application.
+
+          ## Requirements and security
+
+          Requires Windows 10 or 11, Windows PowerShell 5.1, and Windows Script Host. The launchers are unsigned and may show Windows warnings. Review the published source before running them. Organization policies may block PowerShell.
+
+          Automated regression tests passed in the release workflow. The widget, clipboard, and startup have not been manually verified on a clean Windows profile for this preview.
+
+          Report security concerns using the repository's private vulnerability-reporting option.
+          "@
+          gh release create $tag $archive --target $env:GITHUB_SHA --prerelease --title "QuickKey $tag Preview" --notes $notes

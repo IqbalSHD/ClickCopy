@@ -17,12 +17,12 @@ try {
     try {
         $configuration = Get-WidgetConfiguration -Path (Get-QuickKeyConfigPath)
         if ($configuration.IsLegacy) {
-            throw 'Your saved values are intact. Open configure-items.vbs and choose a copy mode to finish upgrading.'
+            throw 'Your saved values are intact. Open QuickKey-Configure.exe or configure-items.vbs and choose a copy mode to finish upgrading.'
         }
         $items = @(Get-WidgetItemsFromConfiguration -Configuration $configuration)
         $copySettings = $configuration.CopySettings
         if ($items.Count -lt 1 -or $items.Count -gt 10) {
-            throw 'Widget configuration is invalid. Run configure-items.vbs again.'
+            throw 'Widget configuration is invalid. Run QuickKey-Configure.exe or configure-items.vbs again.'
         }
         $restartSignal = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::AutoReset, 'Local\QuickKeyWidgetReload')
 
@@ -167,8 +167,14 @@ try {
             $configureItem = $menu.Items.Add('Configure...')
             $configureItem.Add_Click({
                 try {
-                    $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
-                    Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'configure-items.vbs')) -ErrorAction Stop | Out-Null
+                    $configureLauncher = Join-Path $PSScriptRoot 'QuickKey-Configure.exe'
+                    if (Test-Path -LiteralPath $configureLauncher -PathType Leaf) {
+                        Start-Process -FilePath $configureLauncher -ErrorAction Stop | Out-Null
+                    }
+                    else {
+                        $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
+                        Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'configure-items.vbs')) -ErrorAction Stop | Out-Null
+                    }
                 }
                 catch {
                     [System.Windows.Forms.MessageBox]::Show($form, "Could not open configuration.`n`n$($_.Exception.Message)", 'QuickKey') | Out-Null
@@ -213,8 +219,14 @@ try {
         $mutex.Dispose()
     }
     if ($script:restartRequested) {
-        $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
-        Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'start-widget.vbs')) -ErrorAction Stop | Out-Null
+        $widgetLauncher = Join-Path $PSScriptRoot 'QuickKey.exe'
+        if (Test-Path -LiteralPath $widgetLauncher -PathType Leaf) {
+            Start-Process -FilePath $widgetLauncher -ErrorAction Stop | Out-Null
+        }
+        else {
+            $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
+            Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'start-widget.vbs')) -ErrorAction Stop | Out-Null
+        }
     }
 }
 catch {

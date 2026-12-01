@@ -419,10 +419,16 @@ try {
                     }
                     if ($null -ne $existingWidget) {
                         $existingWidget.Dispose()
-                        throw 'Settings were saved, but the running widget is an older version. Close it and open start-widget.vbs to apply the changes.'
+                        throw 'Settings were saved, but the running widget is an older version. Close it and open QuickKey.exe or start-widget.vbs to apply the changes.'
                     }
-                    $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
-                    Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'start-widget.vbs')) -ErrorAction Stop | Out-Null
+                    $widgetLauncher = Join-Path $PSScriptRoot 'QuickKey.exe'
+                    if (Test-Path -LiteralPath $widgetLauncher -PathType Leaf) {
+                        Start-Process -FilePath $widgetLauncher -ErrorAction Stop | Out-Null
+                    }
+                    else {
+                        $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
+                        Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'start-widget.vbs')) -ErrorAction Stop | Out-Null
+                    }
                 }
                 $form.Close()
             }

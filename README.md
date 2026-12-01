@@ -28,17 +28,26 @@ process; they do not change the system execution policy.
 
 ## Download
 
-QuickKey is currently distributed as source code; there is no installer or
-executable. For a versioned download, open the
-[GitHub Releases](https://github.com/IqbalSHD/QuickKey/releases) page, choose a
-release, and download its **Source code (zip)** archive. Extract it, then
-follow the setup steps below.
+For a versioned Windows package, open the
+[GitHub Releases](https://github.com/IqbalSHD/QuickKey/releases) page and
+download `QuickKey-<version>-windows.zip`. Extract the entire folder, then run
+`QuickKey-Configure.exe` to add your values and `QuickKey.exe` to open the
+widget.
+
+The EXE files are launchers; the included PowerShell scripts and assets are
+required. Keep them together in the extracted folder. The launchers are
+unsigned, so Windows may show a warning. Review the source before running the
+package. Organization policies may block PowerShell.
+
+GitHub also provides a **Source code (zip)** archive on each release page for
+people who want the source files without the compiled launchers.
 
 ## Getting started
 
-1. Download and extract a source archive as described above, or clone the
-   repository into a folder on your PC.
-2. Open `configure-items.vbs`.
+1. Download and extract the Windows package as described above, or download
+   the source archive or clone the repository.
+2. In the Windows package, open `QuickKey-Configure.exe`. For a source-only
+   archive or repository clone, open `configure-items.vbs`.
 3. Choose 1–10 buttons and enter a value for each one. The entries are masked.
 4. Scroll below the values and choose **Normal copy** or **Copy with a secret
    trigger**. For a secret trigger, select the required click and optionally
@@ -46,8 +55,9 @@ follow the setup steps below.
 5. Select **Save and restart**. QuickKey opens with your buttons.
 6. To start QuickKey automatically at sign-in, run `install-startup.cmd`.
 
-Open `start-widget.vbs` to start the widget manually. Windows must finish
-signing in before the widget can appear.
+Open `QuickKey.exe` from the Windows package or `start-widget.vbs` from a
+source-only folder to start the widget manually. Windows must finish signing
+in before the widget can appear.
 
 ## Using QuickKey
 
