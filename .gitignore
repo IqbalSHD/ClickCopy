@@ -1,0 +1,6 @@
+# Editor and operating-system files
+.vscode/
+.vs/
+Thumbs.db
+*.user
+*.log
