@@ -1,6 +1,12 @@
 name: Windows release
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
   pull_request:
     branches:
       - main
@@ -19,6 +25,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Run regression tests
         shell: powershell
         run: .\tests\run-tests.ps1
@@ -28,24 +36,32 @@ jobs:
 
   release:
     name: Build and publish Windows package
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Build Windows package
         shell: powershell
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          if ($env:RELEASE_TAG -notmatch '^v[0-9][A-Za-z0-9._-]*$') {
+            throw 'The release tag must start with v followed by a digit and contain only letters, digits, dots, underscores, or hyphens.'
+          }
           $outputDirectory = Join-Path $env:RUNNER_TEMP 'quickkey-release'
-          .\build-release.ps1 -Version $env:GITHUB_REF_NAME -OutputDirectory $outputDirectory
+          .\build-release.ps1 -Version $env:RELEASE_TAG -OutputDirectory $outputDirectory
       - name: Publish GitHub release
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
+          $tag = $env:RELEASE_TAG
           $version = $tag -replace '^v', ''
           $outputDirectory = Join-Path $env:RUNNER_TEMP 'quickkey-release'
           $installer = Join-Path $outputDirectory "ClickCopy-setup-$version.exe"
@@ -73,4 +89,4 @@ jobs:
 
           Report security concerns using the repository's private vulnerability-reporting option.
           "@
-          gh release create $tag $installer $checksums --target $env:GITHUB_SHA --prerelease --title "Click Copy $tag Setup Preview" --notes $notes
+          gh release create $tag $installer $checksums --prerelease --title "Click Copy $tag Setup Preview" --notes $notes
