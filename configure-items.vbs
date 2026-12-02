@@ -9,7 +9,7 @@ configPath = fileSystem.BuildPath(folder, "configure-items.ps1")
 quote = Chr(34)
 
 If Not fileSystem.FileExists(powerShellPath) Or Not fileSystem.FileExists(configPath) Then
-    MsgBox "Could not open configuration because a required file is missing.", vbCritical, "QuickKey"
+    MsgBox "Could not open configuration because a required file is missing.", vbCritical, "Click Copy"
     WScript.Quit 1
 End If
 

@@ -17,8 +17,8 @@ internal static class QuickKeyInstaller
         catch (Exception exception)
         {
             MessageBox.Show(
-                "QuickKey could not be installed.\r\n\r\n" + exception.Message,
-                "QuickKey Setup",
+                "Click Copy could not be installed.\r\n\r\n" + exception.Message,
+                "Click Copy Setup",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }
@@ -35,10 +35,10 @@ internal static class QuickKeyInstaller
         string programsDirectory = Path.Combine(localApplicationData, "Programs");
         string installDirectory = Path.Combine(programsDirectory, "QuickKey");
         DialogResult installChoice = MessageBox.Show(
-            "Install QuickKey for the current Windows user?\r\n\r\n" +
+            "Install Click Copy for the current Windows user?\r\n\r\n" +
             installDirectory +
             "\r\n\r\nThis does not require administrator access.",
-            "QuickKey Setup",
+            "Click Copy Setup",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
         if (installChoice != DialogResult.Yes)
@@ -49,9 +49,9 @@ internal static class QuickKeyInstaller
         if (Directory.Exists(installDirectory))
         {
             DialogResult replaceChoice = MessageBox.Show(
-                "A QuickKey installation already exists. Replace its application files?\r\n\r\n" +
+                "A Click Copy or QuickKey installation already exists. Replace its application files?\r\n\r\n" +
                 "Your saved settings are stored separately and will not be removed.",
-                "QuickKey Setup",
+                "Click Copy Setup",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
             if (replaceChoice != DialogResult.Yes)
@@ -67,7 +67,7 @@ internal static class QuickKeyInstaller
         string configurePath = Path.Combine(installDirectory, "QuickKey-Configure.exe");
         if (!File.Exists(widgetPath) || !File.Exists(configurePath))
         {
-            throw new FileNotFoundException("The installed QuickKey launchers are missing.");
+            throw new FileNotFoundException("The installed Click Copy launchers are missing.");
         }
 
         try
@@ -77,16 +77,16 @@ internal static class QuickKeyInstaller
         catch (Exception exception)
         {
             MessageBox.Show(
-                "QuickKey's files were installed, but its Start Menu shortcuts could not be created.\r\n\r\n" +
+                "Click Copy's files were installed, but its Start Menu shortcuts could not be created.\r\n\r\n" +
                 exception.Message,
-                "QuickKey Setup",
+                "Click Copy Setup",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }
 
         DialogResult configureChoice = MessageBox.Show(
-            "QuickKey is installed. Open its configuration now?",
-            "QuickKey Setup",
+            "Click Copy is installed. Open its configuration now?",
+            "Click Copy Setup",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Information);
         if (configureChoice == DialogResult.Yes)
@@ -98,9 +98,9 @@ internal static class QuickKeyInstaller
             catch (Exception exception)
             {
                 MessageBox.Show(
-                    "QuickKey was installed, but configuration could not be opened.\r\n\r\n" +
+                    "Click Copy was installed, but configuration could not be opened.\r\n\r\n" +
                     exception.Message,
-                    "QuickKey Setup",
+                    "Click Copy Setup",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -136,7 +136,8 @@ internal static class QuickKeyInstaller
                         throw new InvalidDataException("The installer package contains an invalid file path.");
                     }
 
-                    if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                    if (entry.FullName.EndsWith("/", StringComparison.Ordinal) ||
+                        entry.FullName.EndsWith("\\", StringComparison.Ordinal))
                     {
                         Directory.CreateDirectory(destinationPath);
                         continue;
@@ -162,10 +163,10 @@ internal static class QuickKeyInstaller
             throw new InvalidOperationException("The current user's Start Menu folder is unavailable.");
         }
 
-        string shortcutDirectory = Path.Combine(programs, "QuickKey");
+        string shortcutDirectory = Path.Combine(programs, "Click Copy");
         Directory.CreateDirectory(shortcutDirectory);
-        CreateShortcut(Path.Combine(shortcutDirectory, "QuickKey.lnk"), widgetPath, installDirectory);
-        CreateShortcut(Path.Combine(shortcutDirectory, "Configure QuickKey.lnk"), configurePath, installDirectory);
+        CreateShortcut(Path.Combine(shortcutDirectory, "Click Copy.lnk"), widgetPath, installDirectory);
+        CreateShortcut(Path.Combine(shortcutDirectory, "Configure Click Copy.lnk"), configurePath, installDirectory);
     }
 
     private static void CreateShortcut(string shortcutPath, string targetPath, string workingDirectory)
@@ -173,7 +174,7 @@ internal static class QuickKeyInstaller
         Type shellType = Type.GetTypeFromProgID("WScript.Shell");
         if (shellType == null)
         {
-            throw new InvalidOperationException("Windows Script Host is unavailable, so QuickKey shortcuts could not be created.");
+            throw new InvalidOperationException("Windows Script Host is unavailable, so Click Copy shortcuts could not be created.");
         }
 
         object shell = null;
@@ -191,7 +192,7 @@ internal static class QuickKeyInstaller
             Type shortcutType = shortcut.GetType();
             shortcutType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { targetPath });
             shortcutType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { workingDirectory });
-            shortcutType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "Start QuickKey" });
+            shortcutType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "Start Click Copy" });
             shortcutType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
         }
         finally

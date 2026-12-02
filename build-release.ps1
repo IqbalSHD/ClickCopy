@@ -22,7 +22,7 @@ $outputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $packageDirectory = Join-Path $outputDirectory 'QuickKey'
 $archivePath = Join-Path $outputDirectory "QuickKey-$Version-windows.zip"
 $productVersion = $Version -replace '^v', ''
-$installerName = "QuickKey-setup-$productVersion.exe"
+$installerName = "ClickCopy-setup-$productVersion.exe"
 $installerPath = Join-Path $outputDirectory $installerName
 if (Test-Path -LiteralPath $outputDirectory -PathType Container) {
     $existingOutput = @(Get-ChildItem -LiteralPath $outputDirectory -Force)
@@ -79,6 +79,12 @@ if (-not (Test-Path -LiteralPath $testsSource -PathType Container)) {
     throw "The test folder is missing: $testsSource"
 }
 Copy-Item -LiteralPath $testsSource -Destination $packageDirectory -Recurse
+
+$docsSource = Join-Path $PSScriptRoot 'docs'
+if (-not (Test-Path -LiteralPath $docsSource -PathType Container)) {
+    throw "The documentation folder is missing: $docsSource"
+}
+Copy-Item -LiteralPath $docsSource -Destination $packageDirectory -Recurse
 
 Compress-Archive -Path $packageDirectory -DestinationPath $archivePath -CompressionLevel Optimal
 if (-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {

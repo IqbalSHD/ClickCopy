@@ -29,7 +29,7 @@ try {
         [System.Windows.Forms.Application]::EnableVisualStyles()
 
         $form = New-Object System.Windows.Forms.Form
-        $form.Text = 'QuickKey'
+        $form.Text = 'Click Copy'
         $form.ClientSize = New-Object System.Drawing.Size((36 + 40 * $items.Count), 38)
         $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
         $form.TopMost = $true
@@ -53,7 +53,7 @@ try {
                 [System.Windows.Forms.MessageBox]::Show(
                     $form,
                     'Could not copy to the clipboard. Please try again.',
-                    'QuickKey',
+                    'Click Copy',
                     [System.Windows.Forms.MessageBoxButtons]::OK,
                     [System.Windows.Forms.MessageBoxIcon]::Error
                 ) | Out-Null
@@ -177,14 +177,14 @@ try {
                     }
                 }
                 catch {
-                    [System.Windows.Forms.MessageBox]::Show($form, "Could not open configuration.`n`n$($_.Exception.Message)", 'QuickKey') | Out-Null
+                    [System.Windows.Forms.MessageBox]::Show($form, "Could not open configuration.`n`n$($_.Exception.Message)", 'Click Copy') | Out-Null
                 }
             })
             $exitItem = $menu.Items.Add('Exit')
             $exitItem.Add_Click({ $form.Close() })
 
             $tray.Icon = $widgetIcon
-            $tray.Text = 'QuickKey'
+            $tray.Text = 'Click Copy'
             $tray.ContextMenuStrip = $menu
             $tray.Add_MouseClick({
                 param($sender, $eventArgs)
@@ -230,10 +230,10 @@ try {
     }
 }
 catch {
-    $message = "Could not start QuickKey.`n`n$($_.Exception.Message)"
+    $message = "Could not start Click Copy.`n`n$($_.Exception.Message)"
     try {
         $shell = New-Object -ComObject WScript.Shell
-        $shell.Popup($message, 0, 'QuickKey', 16) | Out-Null
+        $shell.Popup($message, 0, 'Click Copy', 16) | Out-Null
     }
     catch {
         Write-Error $message

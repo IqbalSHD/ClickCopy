@@ -10,7 +10,7 @@ try {
     $configMutex = New-Object System.Threading.Mutex($true, 'Local\QuickKeyConfiguration', [ref]$createdNew)
     if (-not $createdNew) {
         $configMutex.Dispose()
-        [System.Windows.Forms.MessageBox]::Show('Configuration is already open.', 'QuickKey') | Out-Null
+        [System.Windows.Forms.MessageBox]::Show('Configuration is already open.', 'Click Copy') | Out-Null
         return
     }
 
@@ -31,7 +31,7 @@ try {
 
         [System.Windows.Forms.Application]::EnableVisualStyles()
         $form = New-Object System.Windows.Forms.Form
-        $form.Text = 'Configure QuickKey'
+        $form.Text = 'Configure Click Copy'
         $height = [int][Math]::Min(570, [Math]::Max(350, [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height - 80))
         $form.ClientSize = New-Object System.Drawing.Size(500, $height)
         $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
@@ -384,7 +384,7 @@ try {
                     $confirmation = [System.Windows.Forms.MessageBox]::Show(
                         $form,
                         "Saving removes $removedCount stored value(s) above the selected button count. They cannot be recovered after a successful save. Continue?",
-                        'QuickKey',
+                        'Click Copy',
                         [System.Windows.Forms.MessageBoxButtons]::YesNo,
                         [System.Windows.Forms.MessageBoxIcon]::Warning
                     )
@@ -434,7 +434,7 @@ try {
             }
             catch {
                 [System.Windows.Forms.MessageBox]::Show(
-                    $form, $_.Exception.Message, 'QuickKey',
+                    $form, $_.Exception.Message, 'Click Copy',
                     [System.Windows.Forms.MessageBoxButtons]::OK,
                     [System.Windows.Forms.MessageBoxIcon]::Error
                 ) | Out-Null
@@ -459,6 +459,6 @@ try {
 }
 catch {
     $shell = New-Object -ComObject WScript.Shell
-    $shell.Popup("Could not open configuration.`n`n$($_.Exception.Message)", 0, 'QuickKey', 16) | Out-Null
+    $shell.Popup("Could not open configuration.`n`n$($_.Exception.Message)", 0, 'Click Copy', 16) | Out-Null
     exit 1
 }

@@ -22,6 +22,9 @@ jobs:
       - name: Run regression tests
         shell: powershell
         run: .\tests\run-tests.ps1
+      - name: Test release package
+        shell: powershell
+        run: .\tests\test-release-package.ps1
 
   release:
     name: Build and publish Windows package
@@ -45,7 +48,7 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           $version = $tag -replace '^v', ''
           $outputDirectory = Join-Path $env:RUNNER_TEMP 'quickkey-release'
-          $installer = Join-Path $outputDirectory "QuickKey-setup-$version.exe"
+          $installer = Join-Path $outputDirectory "ClickCopy-setup-$version.exe"
           $checksums = Join-Path $outputDirectory 'SHA256SUMS.txt'
           if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
             throw "Setup installer was not created: $installer"
@@ -54,13 +57,13 @@ jobs:
             throw "Checksum file was not created: $checksums"
           }
           $notes = @"
-          QuickKey $tag is a source-visible Windows setup preview.
+          Click Copy $tag is a source-visible Windows setup preview.
 
           ## Download and setup
 
-          Download and run `QuickKey-setup-$version.exe`. It installs QuickKey for the current Windows user without administrator access, creates Start Menu shortcuts, and offers to open configuration. You may run `install-startup.cmd` from the installed folder if you want QuickKey to start when you sign in.
+          Download and run `ClickCopy-setup-$version.exe`. It installs Click Copy for the current Windows user without administrator access, creates Start Menu shortcuts, and offers to open configuration. You may run `install-startup.cmd` from the installed folder if you want Click Copy to start when you sign in.
 
-          The setup EXE embeds and installs the launcher EXEs, PowerShell scripts, and assets that QuickKey needs. The installed widget still uses those files together.
+          The setup EXE embeds and installs the launcher EXEs, PowerShell scripts, and assets that Click Copy needs. The installed widget still uses those files together.
 
           ## Requirements and security
 
@@ -70,4 +73,4 @@ jobs:
 
           Report security concerns using the repository's private vulnerability-reporting option.
           "@
-          gh release create $tag $installer $checksums --target $env:GITHUB_SHA --prerelease --title "QuickKey $tag Setup Preview" --notes $notes
+          gh release create $tag $installer $checksums --target $env:GITHUB_SHA --prerelease --title "Click Copy $tag Setup Preview" --notes $notes

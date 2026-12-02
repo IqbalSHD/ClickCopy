@@ -9,7 +9,7 @@ widgetPath = fileSystem.BuildPath(folder, "widget.ps1")
 quote = Chr(34)
 
 If Not fileSystem.FileExists(powerShellPath) Or Not fileSystem.FileExists(widgetPath) Then
-    MsgBox "Could not start QuickKey because a required file is missing.", vbCritical, "QuickKey"
+    MsgBox "Could not start Click Copy because a required file is missing.", vbCritical, "Click Copy"
     WScript.Quit 1
 End If
 

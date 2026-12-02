@@ -21,7 +21,7 @@ internal static class QuickKeyLauncher
 
             if (!File.Exists(scriptPath))
             {
-                throw new FileNotFoundException("A required QuickKey script is missing.", scriptPath);
+                throw new FileNotFoundException("A required Click Copy script is missing.", scriptPath);
             }
             if (!File.Exists(powershellPath))
             {
@@ -40,8 +40,8 @@ internal static class QuickKeyLauncher
         catch (Exception exception)
         {
             MessageBox.Show(
-                "Could not start QuickKey.\r\n\r\n" + exception.Message,
-                "QuickKey",
+                "Could not start Click Copy.\r\n\r\n" + exception.Message,
+                "Click Copy",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }

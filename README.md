@@ -1,65 +1,101 @@
-# QuickKey
+# Click Copy
 
-![QuickKey logo](logo.png)
+![Click Copy logo](logo.png)
 
-QuickKey is a small, always-on-top Windows widget for copying frequently used
-text. Configure up to ten numbered buttons and copy a value without displaying
-it in the widget.
+Click Copy is a compact, always-on-top Windows widget that puts frequently used
+text within easy reach. Save up to ten entries behind numbered buttons, then
+copy a selected entry directly to the clipboard without displaying its
+contents on the widget.
+
+## The challenge
+
+People who work across multiple applications and systems often repeat the
+same lookup-and-paste steps throughout the day. A computer restart or an
+expired session can mean signing in again and retrieving the same account
+details or other information. Finding the right value may require reopening a
+password manager, file, or another application, interrupting the task at hand.
+
+## The solution
+
+Click Copy keeps frequently reused text in one small window. Select
+a numbered button to copy its saved value, then paste it where needed. Click Copy
+helps simplify retrieval; it does not sign in to services or reconnect expired
+sessions.
+
+## Intended audience
+
+Click Copy is designed for Windows users with recurring copy-and-paste tasks,
+including developers, system administrators, support professionals, and
+others who regularly reuse account details, commands, API keys, or text
+snippets. Use it only for information you are permitted to store this way;
+see [Privacy and security](#privacy-and-security) before storing credentials.
 
 ## Features
 
-- One to ten configurable copy buttons, with leading and trailing spaces
-  preserved.
-- Choose normal left-click copying or a custom trigger with a required mouse
-  click and up to two additional keyboard or mouse inputs.
-- A compact, draggable window and notification-area icon.
-- Optional startup when the current user signs in.
-- Local settings encrypted for the current Windows user.
+- One to ten numbered copy buttons; leading and trailing spaces are preserved.
+- A compact, draggable, always-on-top widget with a notification-area icon.
+- Normal left-click copying or an optional custom trigger consisting of a
+  required mouse click and up to two additional keyboard or mouse inputs.
+- Optional startup when the current user signs in to Windows.
+- Saved values and copy settings encrypted using Windows data protection for
+  the current Windows user.
+
+## UI previews
+
+These are source-based illustrations, not screenshots captured from a running
+copy of Click Copy. The configuration preview uses masked, synthetic values.
+
+![Click Copy widget preview illustration](docs/screenshots/widget-preview.svg)
+
+![Click Copy configuration preview illustration](docs/screenshots/configuration-preview.svg)
 
 ## Requirements
 
 - Windows 10 or 11.
-- Windows PowerShell 5.1 and Windows Script Host, available by default on
-  supported Windows installations. Organization policies may disable them.
-- No additional packages or administrator access.
+- Windows PowerShell 5.1 and Windows Script Host. Organization policies may
+  disable or restrict them.
+- No additional packages or administrator access are required.
 
 The launchers start PowerShell with an execution-policy bypass for that
 process; they do not change the system execution policy.
 
-## Download
+## Download and install
 
-For a versioned Windows package, open the
-[GitHub Releases](https://github.com/IqbalSHD/QuickKey/releases) page and
-download and run `QuickKey-setup-<version>.exe`. Setup installs QuickKey for
-the current Windows user without administrator access, creates Start Menu
-shortcuts, and offers to open configuration. The matching `SHA256SUMS.txt`
-release asset contains the installer's SHA-256 checksum.
+1. Open the [GitHub Releases](https://github.com/IqbalSHD/ClickCopy/releases)
+   page and download `ClickCopy-setup-<version>.exe`. Earlier releases use
+   the previous QuickKey branding; for example, v0.3.0 is named
+   `QuickKey-setup-0.3.0.exe`.
+2. Run the setup EXE. It installs for the current Windows user, creates Start
+   Menu shortcuts, and offers to open configuration.
+3. If you want to check the download, compare its SHA-256 hash with the
+   matching `SHA256SUMS.txt` release asset.
 
-The installer is unsigned, so Windows may show a warning. Review the source
-before running it. Organization policies may block PowerShell.
+The setup EXE is unsigned, so Windows may show a warning. Review the source
+before running it. Organization policies may block PowerShell. The setup EXE
+installs the launcher EXEs and their required PowerShell scripts and assets;
+the installed app uses those files together.
 
 GitHub also provides a **Source code (zip)** archive on each release page for
-people who want the source files without the compiled launchers.
+people who want the source without the compiled launchers.
 
 ## Getting started
 
-1. Download and run the Windows setup as described above, or download the
-   source archive or clone the repository.
-2. From the Start Menu, open **Configure QuickKey**. For a source-only archive
-   or repository clone, open `configure-items.vbs`.
-3. Choose 1–10 buttons and enter a value for each one. The entries are masked.
-4. Scroll below the values and choose **Normal copy** or **Copy with a secret
+1. From the Start Menu, open **Configure Click Copy**. In the published
+   v0.3.0 preview, the shortcut is **Configure QuickKey**. If using a source
+   archive or repository clone instead, open `configure-items.vbs`.
+2. Choose 1-10 buttons and enter a value for each one. The entries are masked.
+3. Scroll below the values and choose **Normal copy** or **Copy with a secret
    trigger**. For a secret trigger, select the required click and optionally
    record up to two additional inputs.
-5. Select **Save and restart**. QuickKey opens with your buttons.
-6. To start QuickKey automatically at sign-in, run `install-startup.cmd` from
-   the installed or source folder.
+4. Select **Save and restart**. The widget opens with your numbered buttons.
+5. To start Click Copy automatically at sign-in, run `install-startup.cmd` from
+   the installed or source folder. Startup is optional and occurs after you
+   sign in to Windows.
 
-Open **QuickKey** from the Start Menu or `start-widget.vbs` from a source-only
-folder to start the widget manually. Windows must finish signing in before the
-widget can appear.
+To open the widget manually, select **Click Copy** from the Start Menu
+(**QuickKey** in v0.3.0) or run `start-widget.vbs` from a source-only folder.
 
-## Using QuickKey
+## Using Click Copy
 
 - In **Normal copy** mode, left-click a numbered button.
 - In **Secret trigger** mode, use your chosen click while holding any
@@ -67,7 +103,7 @@ widget can appear.
 - Drag the `:` grip to move the widget.
 - Select **-** to hide it. Click its notification-area icon to show it again,
   or right-click the icon for **Show widget**, **Configure...** and **Exit**.
-- Select **x** to exit. If startup is enabled, QuickKey reopens at sign-in.
+- Select **x** to exit. If startup is enabled, Click Copy reopens at sign-in.
 
 To change the number of buttons, their values, or the copy mode, open
 **Configure...** from the notification-area menu or run `configure-items.vbs`.
@@ -92,23 +128,38 @@ one-time setup before copying.
 ## Privacy and security
 
 Settings are stored outside the project at
-`%LOCALAPPDATA%\QuickKey\settings.json` and encrypted using Windows data
-protection for the current Windows user. The selected copy mode and trigger
-are encrypted too. Do not share the settings file. Settings must be entered
-again for another Windows account.
+`%LOCALAPPDATA%\QuickKey\settings.json`. Saved values and the selected copy
+mode and trigger are encrypted using Windows data protection for the current
+Windows user. Do not share the settings file. Settings must be entered again
+for another Windows account.
 
-Other programs running as your account may access the data, trigger or clipboard.
-Clipboard history and synchronization may retain copied values. The mouse and
-keyboard gesture prevents accidental copies; it is not authentication.
-QuickKey is not a replacement for a password manager.
+The numbered buttons do not display the saved values, and the optional trigger
+helps prevent accidental copying. Neither is authentication: someone who
+knows or observes the trigger may use it, and someone with access to your
+unlocked account may be able to access or decrypt the settings without knowing
+the trigger. Programs running as your account may also access the data,
+trigger, or clipboard. Clipboard history and synchronization may retain copied
+values.
+
+Lock your computer when leaving it unattended. Use an approved password
+manager and follow your organization's security policies for passwords, API
+keys, and other sensitive credentials. Click Copy does not provide the access
+controls of a password manager.
+
+To report a security concern privately, follow
+[SECURITY.md](SECURITY.md).
 
 ## Uninstall
 
 Exit the widget. If startup was enabled, press **Win+R**, enter `shell:startup`
-and remove the **QuickKey** shortcut. Delete the **QuickKey** folder from
-Start Menu > Programs and `%LOCALAPPDATA%\Programs\QuickKey`. To delete your
-saved values too, delete `%LOCALAPPDATA%\QuickKey` separately. Setup does not
-include an automatic uninstaller.
+and remove the **QuickKey** shortcut. Delete the **Click Copy** folder from
+Start Menu > Programs and `%LOCALAPPDATA%\Programs\QuickKey`. If present,
+also remove the old **QuickKey** Start Menu folder (used by v0.3.0). To delete
+your saved values too, delete `%LOCALAPPDATA%\QuickKey` separately. Setup does
+not include an automatic uninstaller.
+
+The application and settings folders, launcher filenames, and startup shortcut
+retain their QuickKey names for compatibility with existing installations.
 
 If you move the project, remove the old startup shortcut and run
 `install-startup.cmd` from the new location.
@@ -116,16 +167,16 @@ If you move the project, remove the old startup shortcut and run
 ## Troubleshooting
 
 - If the widget is hidden, click its notification-area icon. If it is not
-  running, open **QuickKey** from the Start Menu or `start-widget.vbs` from a
-  source-only folder.
+  running, open **Click Copy** from the Start Menu (**QuickKey** in v0.3.0)
+  or `start-widget.vbs` from a source-only folder.
 - If copying fails, close any application holding the clipboard and try again.
 - If settings cannot be decrypted, restore the original Windows account or
   remove the saved settings and configure your values again.
-- If an interrupted save leaves settings missing, close QuickKey and rename
+- If an interrupted save leaves settings missing, close Click Copy and rename
   `%LOCALAPPDATA%\QuickKey\.quickkey-recovery-settings.json.bak` to
   `settings.json` in the same folder. If both files exist, confirm the
   current settings before removing the encrypted recovery file.
-- If an existing QuickKey startup shortcut points to another installation,
+- If an existing **QuickKey** startup shortcut points to another installation,
   remove that shortcut before installing the new one.
 
 ## Tests
@@ -134,10 +185,13 @@ From the project directory, run:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\run-tests.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\test-release-package.ps1"
 ```
 
-The tests use temporary synthetic data and do not modify saved settings or the
-Startup folder. A real desktop sign-in is still needed to verify startup.
+The tests use temporary data and do not modify saved settings or the Startup
+folder. The package test builds and extracts the installer files without
+running setup. Verify startup and clipboard behavior separately on a Windows
+desktop; they are not exercised by these automated tests.
 
 ## License
 

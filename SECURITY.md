@@ -4,7 +4,7 @@
 
 Please do not report security vulnerabilities in a public issue or pull
 request. Use GitHub's **Report a vulnerability** option on the
-[QuickKey Security page](https://github.com/IqbalSHD/QuickKey/security) to send
+[Click Copy Security page](https://github.com/IqbalSHD/ClickCopy/security) to send
 a private report to the maintainer.
 
 Include the affected file or feature, the steps needed to reproduce the issue,
