@@ -45,9 +45,11 @@ see [Privacy and security](#privacy-and-security) before storing credentials.
 These are source-based illustrations, not screenshots captured from a running
 copy of Click Copy. The configuration preview uses masked, synthetic values.
 
-![Click Copy widget preview illustration](docs/screenshots/widget-preview.svg)
+- <img src="docs/screenshots/widget-preview.svg" alt="Click Copy widget preview illustration" width="100">
 
-![Click Copy configuration preview illustration](docs/screenshots/configuration-preview.svg)
+---
+
+- <img src="docs/screenshots/configuration-preview.svg" alt="Click Copy configuration preview illustration" width="400">
 
 ## Requirements
 
@@ -100,7 +102,7 @@ To open the widget manually, select **Click Copy** from the Start Menu
 - In **Normal copy** mode, left-click a numbered button.
 - In **Secret trigger** mode, use your chosen click while holding any
   additional inputs from the press until the mouse button is released.
-- Drag the `:` grip to move the widget.
+- Drag the three-dot grip to move the widget.
 - Select **-** to hide it. Click its notification-area icon to show it again,
   or right-click the icon for **Show widget**, **Configure...** and **Exit**.
 - Select **x** to exit. If startup is enabled, Click Copy reopens at sign-in.

@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="696" height="228" viewBox="0 0 116 38" role="img" aria-labelledby="title description">
   <title id="title">Click Copy widget preview</title>
   <desc id="description">Illustration of the compact Click Copy widget with two numbered copy buttons and no saved values displayed.</desc>
-  <rect width="116" height="38" fill="#14161b"/>
+  <rect width="116" height="38" rx="6" fill="#14161b"/>
   <g fill="#9ba4b2">
-    <circle cx="5" cy="15" r="1.2"/>
-    <circle cx="9" cy="15" r="1.2"/>
-    <circle cx="5" cy="23" r="1.2"/>
-    <circle cx="9" cy="23" r="1.2"/>
+    <circle cx="7" cy="13" r="2"/>
+    <circle cx="7" cy="19" r="2"/>
+    <circle cx="7" cy="25" r="2"/>
   </g>
   <rect x="15" y="4" width="36" height="30" rx="2" fill="#303846"/>
   <rect x="55" y="4" width="36" height="30" rx="2" fill="#303846"/>

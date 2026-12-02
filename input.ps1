@@ -4,6 +4,40 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
+public static class ClickCopyRoundedWindow
+{
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    private const uint DWMWCP_ROUND_SMALL = 2;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(
+        IntPtr hwnd,
+        int attribute,
+        ref uint value,
+        int valueSize);
+
+    public static bool TryApply(IntPtr handle)
+    {
+        try
+        {
+            uint preference = DWMWCP_ROUND_SMALL;
+            return DwmSetWindowAttribute(
+                handle,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                ref preference,
+                Marshal.SizeOf(typeof(uint))) == 0;
+        }
+        catch (DllNotFoundException)
+        {
+            return false;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return false;
+        }
+    }
+}
+
 public static class QuickKeyNativeInput
 {
     [DllImport("user32.dll")]

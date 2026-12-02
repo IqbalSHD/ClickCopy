@@ -244,6 +244,49 @@ try {
     $tokens = $null; $errors = $null
     $widgetAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project 'widget.ps1'), [ref]$tokens, [ref]$errors)
     if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+    $roundWidget = Get-AssignedBlock $widgetAst 'roundWidget'
+    $paintGrip = Get-EventBlock $widgetAst 'grip' 'Add_Paint'
+    $dragDown = Get-EventBlock $widgetAst 'grip' 'Add_MouseDown'
+    $dragMove = Get-EventBlock $widgetAst 'grip' 'Add_MouseMove'
+    $form = New-Object System.Windows.Forms.Form
+    $bitmap = New-Object System.Drawing.Bitmap(14, 38)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    try {
+        foreach ($width in @(76, 116, 436)) {
+            $form.ClientSize = New-Object System.Drawing.Size($width, 38)
+            & $roundWidget $form $null
+            if ($null -ne $form.Region) {
+                Assert-Condition (-not $form.Region.IsVisible(0, 0) -and
+                    $form.Region.IsVisible(6, 1) -and $form.Region.IsVisible(($width - 7), 1) -and
+                    $form.Region.IsVisible([int]($width / 2), 19)) 'Widget fallback region is not rounded or clips its contents.'
+            }
+            else {
+                Assert-Condition ([ClickCopyRoundedWindow]::TryApply($form.Handle)) 'Windows corner preference was neither applied nor replaced by a fallback region.'
+            }
+        }
+        $grip = [pscustomobject]@{
+            ClientSize = New-Object System.Drawing.Size(14, 38)
+            ForeColor = [System.Drawing.Color]::FromArgb(155, 164, 178)
+        }
+        $paintArgs = New-Object System.Windows.Forms.PaintEventArgs($graphics, [System.Drawing.Rectangle]::new(0, 0, 14, 38))
+        try { & $paintGrip $grip $paintArgs } finally { $paintArgs.Dispose() }
+        foreach ($y in @(13, 19, 25)) {
+            Assert-Condition ($bitmap.GetPixel(7, $y).A -gt 0) 'A drag grip dot was not drawn.'
+        }
+        foreach ($y in @(16, 22)) {
+            Assert-Condition ($bitmap.GetPixel(7, $y).A -eq 0) 'The drag grip dots are not distinct.'
+        }
+        $form.Location = New-Object System.Drawing.Point(100, 100)
+        & $dragDown $grip ([System.Windows.Forms.MouseEventArgs]::new([System.Windows.Forms.MouseButtons]::Left, 1, 4, 10, 0))
+        & $dragMove $grip ([System.Windows.Forms.MouseEventArgs]::new([System.Windows.Forms.MouseButtons]::Left, 0, 9, 17, 0))
+        Assert-Condition ($form.Left -eq 105 -and $form.Top -eq 107) 'Dragging the three-dot grip did not move the widget.'
+    }
+    finally {
+        $graphics.Dispose()
+        $bitmap.Dispose()
+        $form.Dispose()
+    }
+    Write-Output 'PASS: rounded widget, three-dot grip, and drag behavior.'
     $legacyChecks = @($widgetAst.FindAll({
         param($node)
         $node -is [System.Management.Automation.Language.IfStatementAst] -and

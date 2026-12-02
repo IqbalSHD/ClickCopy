@@ -36,6 +36,33 @@ try {
         $form.ShowInTaskbar = $false
         $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
         $form.BackColor = [System.Drawing.Color]::FromArgb(20, 22, 27)
+        $roundWidget = {
+            param($sender, $eventArgs)
+            if ([ClickCopyRoundedWindow]::TryApply($sender.Handle)) {
+                $oldRegion = $sender.Region
+                $sender.Region = $null
+                if ($null -ne $oldRegion) { $oldRegion.Dispose() }
+                return
+            }
+            $width = $sender.ClientSize.Width
+            $height = $sender.ClientSize.Height
+            if ($width -le 0 -or $height -le 0) { return }
+            $diameter = [Math]::Min(12, [Math]::Min($width, $height))
+            $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+            try {
+                $path.AddArc(0, 0, $diameter, $diameter, 180, 90)
+                $path.AddArc(($width - $diameter), 0, $diameter, $diameter, 270, 90)
+                $path.AddArc(($width - $diameter), ($height - $diameter), $diameter, $diameter, 0, 90)
+                $path.AddArc(0, ($height - $diameter), $diameter, $diameter, 90, 90)
+                $path.CloseFigure()
+                $oldRegion = $sender.Region
+                $sender.Region = New-Object System.Drawing.Region($path)
+                if ($null -ne $oldRegion) { $oldRegion.Dispose() }
+            }
+            finally { $path.Dispose() }
+        }
+        $form.Add_Resize($roundWidget)
+        $form.Add_Shown($roundWidget)
         $widgetIcon = New-Object System.Drawing.Icon((Join-Path $PSScriptRoot 'widget.ico'))
         $form.Icon = $widgetIcon
 
@@ -107,13 +134,24 @@ try {
         })
 
         $grip = New-Object System.Windows.Forms.Label
-        $grip.Text = ':'
         $grip.AccessibleName = 'Drag widget'
-        $grip.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
         $grip.ForeColor = [System.Drawing.Color]::FromArgb(155, 164, 178)
         $grip.Cursor = [System.Windows.Forms.Cursors]::SizeAll
         $grip.Location = New-Object System.Drawing.Point(0, 0)
         $grip.Size = New-Object System.Drawing.Size(14, 38)
+        $grip.Add_Paint({
+            param($sender, $eventArgs)
+            $eventArgs.Graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+            $brush = New-Object System.Drawing.SolidBrush($sender.ForeColor)
+            try {
+                $x = ($sender.ClientSize.Width - 4) / 2
+                $y = ($sender.ClientSize.Height - 16) / 2
+                foreach ($offset in @(0, 6, 12)) {
+                    $eventArgs.Graphics.FillEllipse($brush, [single]$x, [single]($y + $offset), [single]4, [single]4)
+                }
+            }
+            finally { $brush.Dispose() }
+        })
         $grip.Add_MouseDown({
             param($sender, $eventArgs)
             if ($eventArgs.Button -eq [System.Windows.Forms.MouseButtons]::Left) {
