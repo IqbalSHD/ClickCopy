@@ -38,6 +38,7 @@ public static class ClickCopyPackageTest
     foreach ($relativePath in @(
         'QuickKey\QuickKey.exe',
         'QuickKey\QuickKey-Configure.exe',
+        'QuickKey\startup.ps1',
         'QuickKey\README.md',
         'QuickKey\docs\screenshots\widget-preview.svg',
         'QuickKey\docs\screenshots\configuration-preview.svg'

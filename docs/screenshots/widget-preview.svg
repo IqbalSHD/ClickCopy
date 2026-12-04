@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="696" height="228" viewBox="0 0 116 38" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="228" viewBox="0 0 138 38" role="img" aria-labelledby="title description">
   <title id="title">Click Copy widget preview</title>
   <desc id="description">Illustration of the compact Click Copy widget with two numbered copy buttons and no saved values displayed.</desc>
-  <rect width="116" height="38" rx="6" fill="#14161b"/>
+  <rect width="138" height="38" rx="6" fill="#14161b"/>
   <g fill="#9ba4b2">
     <circle cx="7" cy="13" r="2"/>
     <circle cx="7" cy="19" r="2"/>
@@ -14,7 +14,8 @@
     <text x="73" y="24">2</text>
   </g>
   <g fill="#fff" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle">
-    <text x="104.5" y="13">-</text>
-    <text x="104.5" y="31">x</text>
+    <text x="102" y="24">&#x2699;</text>
+    <text x="126.5" y="13">-</text>
+    <text x="126.5" y="31">x</text>
   </g>
 </svg>

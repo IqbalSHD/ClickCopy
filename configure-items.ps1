@@ -5,6 +5,7 @@ try {
     Add-Type -AssemblyName System.Drawing
     . (Join-Path $PSScriptRoot 'items.ps1')
     . (Join-Path $PSScriptRoot 'input.ps1')
+    . (Join-Path $PSScriptRoot 'startup.ps1')
 
     $createdNew = $false
     $configMutex = New-Object System.Threading.Mutex($true, 'Local\QuickKeyConfiguration', [ref]$createdNew)
@@ -46,7 +47,7 @@ try {
         $panel.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Bottom -bor
             [System.Windows.Forms.AnchorStyles]::Left -bor [System.Windows.Forms.AnchorStyles]::Right
         $panel.AutoScroll = $true
-        $panel.AutoScrollMinSize = New-Object System.Drawing.Size(0, 670)
+        $panel.AutoScrollMinSize = New-Object System.Drawing.Size(0, 730)
         $form.Controls.Add($panel)
 
         $countLabel = New-Object System.Windows.Forms.Label
@@ -63,16 +64,45 @@ try {
         $count.Size = New-Object System.Drawing.Size(65, 24)
         $panel.Controls.Add($count)
 
+        $startupDirectory = [Environment]::GetFolderPath('Startup')
+        try {
+            $startupState = Get-ClickCopyStartupState -ProjectDirectory $PSScriptRoot -StartupDirectory $startupDirectory
+        }
+        catch {
+            $startupState = 'Unavailable'
+            [System.Windows.Forms.MessageBox]::Show(
+                $form, "Startup settings are unavailable. Other settings can still be changed.`n`n$($_.Exception.Message)",
+                'Click Copy', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning
+            ) | Out-Null
+        }
+        $startupCheckbox = New-Object System.Windows.Forms.CheckBox
+        $startupCheckbox.Text = 'Start Click Copy when I sign in to Windows'
+        $startupCheckbox.Location = New-Object System.Drawing.Point(4, 33)
+        $startupCheckbox.Size = New-Object System.Drawing.Size(440, 24)
+        $startupCheckbox.Checked = $startupState -eq 'Enabled'
+        $startupCheckbox.Enabled = $startupState -in @('Enabled', 'Disabled')
+        $panel.Controls.Add($startupCheckbox)
+
+        $startupHint = New-Object System.Windows.Forms.Label
+        $startupHint.Text = if ($startupState -eq 'Conflict') {
+            'Startup shortcut belongs to another installation. Remove or rename it to change this setting.'
+        } elseif ($startupState -eq 'Unavailable') {
+            'Startup settings are unavailable. Reopen configuration after resolving the error.'
+        } else { 'Startup is optional and occurs after Windows sign-in.' }
+        $startupHint.Location = New-Object System.Drawing.Point(7, 59)
+        $startupHint.Size = New-Object System.Drawing.Size(435, 34)
+        $panel.Controls.Add($startupHint)
+
         $help = New-Object System.Windows.Forms.Label
         $help.Text = 'Enter a new value or leave a saved value blank to keep it. Spaces are preserved.'
-        $help.Location = New-Object System.Drawing.Point(4, 34)
+        $help.Location = New-Object System.Drawing.Point(4, 97)
         $help.Size = New-Object System.Drawing.Size(438, 34)
         $panel.Controls.Add($help)
 
         $fields = @()
         $statuses = @()
         for ($i = 1; $i -le 10; $i++) {
-            $y = 72 + 32 * ($i - 1)
+            $y = 135 + 32 * ($i - 1)
             $label = New-Object System.Windows.Forms.Label
             $label.Text = "$i"
             $label.Location = New-Object System.Drawing.Point(5, ($y + 3))
@@ -97,31 +127,31 @@ try {
 
         $modeLabel = New-Object System.Windows.Forms.Label
         $modeLabel.Text = 'Copy mode'
-        $modeLabel.Location = New-Object System.Drawing.Point(4, 400)
+        $modeLabel.Location = New-Object System.Drawing.Point(4, 463)
         $modeLabel.AutoSize = $true
         $panel.Controls.Add($modeLabel)
 
         $normalMode = New-Object System.Windows.Forms.RadioButton
         $normalMode.Text = 'Normal copy (left-click)'
-        $normalMode.Location = New-Object System.Drawing.Point(7, 425)
+        $normalMode.Location = New-Object System.Drawing.Point(7, 488)
         $normalMode.Size = New-Object System.Drawing.Size(260, 24)
         $panel.Controls.Add($normalMode)
 
         $secretMode = New-Object System.Windows.Forms.RadioButton
         $secretMode.Text = 'Copy with a secret trigger'
-        $secretMode.Location = New-Object System.Drawing.Point(7, 452)
+        $secretMode.Location = New-Object System.Drawing.Point(7, 515)
         $secretMode.Size = New-Object System.Drawing.Size(260, 24)
         $panel.Controls.Add($secretMode)
 
         $firstLabel = New-Object System.Windows.Forms.Label
         $firstLabel.Text = 'Required click:'
-        $firstLabel.Location = New-Object System.Drawing.Point(7, 487)
+        $firstLabel.Location = New-Object System.Drawing.Point(7, 550)
         $firstLabel.AutoSize = $true
         $panel.Controls.Add($firstLabel)
 
         $firstClick = New-Object System.Windows.Forms.ComboBox
         $firstClick.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
-        $firstClick.Location = New-Object System.Drawing.Point(130, 483)
+        $firstClick.Location = New-Object System.Drawing.Point(130, 546)
         $firstClick.Size = New-Object System.Drawing.Size(160, 25)
         [void]$firstClick.Items.Add('Left-click')
         [void]$firstClick.Items.Add('Right-click')
@@ -129,13 +159,13 @@ try {
 
         $replaceTrigger = New-Object System.Windows.Forms.Button
         $replaceTrigger.Text = 'Replace saved trigger'
-        $replaceTrigger.Location = New-Object System.Drawing.Point(7, 516)
+        $replaceTrigger.Location = New-Object System.Drawing.Point(7, 579)
         $replaceTrigger.Size = New-Object System.Drawing.Size(180, 28)
         $panel.Controls.Add($replaceTrigger)
 
         $cancelCapture = New-Object System.Windows.Forms.Button
         $cancelCapture.Text = 'Cancel capture'
-        $cancelCapture.Location = New-Object System.Drawing.Point(200, 516)
+        $cancelCapture.Location = New-Object System.Drawing.Point(200, 579)
         $cancelCapture.Size = New-Object System.Drawing.Size(120, 28)
         $cancelCapture.Enabled = $false
         $panel.Controls.Add($cancelCapture)
@@ -144,7 +174,7 @@ try {
         $clearButtons = @()
         $inputStatuses = @()
         for ($index = 0; $index -lt 2; $index++) {
-            $y = 552 + 38 * $index
+            $y = 615 + 38 * $index
             $label = New-Object System.Windows.Forms.Label
             $label.Text = "Optional input $($index + 2):"
             $label.Location = New-Object System.Drawing.Point(7, ($y + 4))
@@ -175,7 +205,7 @@ try {
         }
 
         $captureHint = New-Object System.Windows.Forms.Label
-        $captureHint.Location = New-Object System.Drawing.Point(7, 629)
+        $captureHint.Location = New-Object System.Drawing.Point(7, 692)
         $captureHint.Size = New-Object System.Drawing.Size(430, 38)
         $panel.Controls.Add($captureHint)
 
@@ -395,6 +425,24 @@ try {
                 [System.IO.Directory]::CreateDirectory($directory) | Out-Null
                 Save-WidgetItems -Count ([int]$count.Value) -ExistingItems $configuration.EncryptedItems `
                     -Values $values -CopySettings $copySettings -Path $path
+                $savedConfiguration = Get-WidgetConfiguration -Path $path
+                $configuration.Count = $savedConfiguration.Count
+                $configuration.EncryptedItems = $savedConfiguration.EncryptedItems
+                $configuration.CopySettings = $savedConfiguration.CopySettings
+                $configuration.IsLegacy = $savedConfiguration.IsLegacy
+                for ($index = 0; $index -lt $statuses.Count; $index++) {
+                    $statuses[$index].Text = if ($configuration.EncryptedItems.ContainsKey($index + 1)) { 'Saved' } else { 'New value needed' }
+                }
+
+                if ($startupState -in @('Enabled', 'Disabled') -and $startupCheckbox.Checked -ne ($startupState -eq 'Enabled')) {
+                    try {
+                        Set-ClickCopyStartup -ProjectDirectory $PSScriptRoot -StartupDirectory $startupDirectory -Enabled $startupCheckbox.Checked
+                        $startupState = if ($startupCheckbox.Checked) { 'Enabled' } else { 'Disabled' }
+                    }
+                    catch {
+                        throw "Values were saved, but startup could not be updated: $($_.Exception.Message) Close and reopen configuration to retry, or restart the widget to apply the saved values."
+                    }
+                }
 
                 try {
                     $signal = [System.Threading.EventWaitHandle]::OpenExisting('Local\QuickKeyWidgetReload')

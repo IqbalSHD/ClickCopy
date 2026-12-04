@@ -30,7 +30,7 @@ try {
 
         $form = New-Object System.Windows.Forms.Form
         $form.Text = 'Click Copy'
-        $form.ClientSize = New-Object System.Drawing.Size((36 + 40 * $items.Count), 38)
+        $form.ClientSize = New-Object System.Drawing.Size((58 + 40 * $items.Count), 38)
         $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
         $form.TopMost = $true
         $form.ShowInTaskbar = $false
@@ -167,10 +167,37 @@ try {
         })
         $form.Controls.Add($grip)
 
+        $openConfiguration = {
+            try {
+                $configureLauncher = Join-Path $PSScriptRoot 'QuickKey-Configure.exe'
+                if (Test-Path -LiteralPath $configureLauncher -PathType Leaf) {
+                    Start-Process -FilePath $configureLauncher -ErrorAction Stop | Out-Null
+                }
+                else {
+                    $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
+                    Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'configure-items.vbs')) -ErrorAction Stop | Out-Null
+                }
+            }
+            catch {
+                [System.Windows.Forms.MessageBox]::Show($form, "Could not open configuration.`n`n$($_.Exception.Message)", 'Click Copy') | Out-Null
+            }
+        }
+        $settingsButton = New-Object System.Windows.Forms.Button
+        $settingsButton.Text = [string][char]0x2699
+        $settingsButton.AccessibleName = 'Open configuration'
+        $settingsButton.Font = New-Object System.Drawing.Font('Segoe UI Symbol', 10)
+        $settingsButton.Location = New-Object System.Drawing.Point((15 + 40 * $items.Count), 4)
+        $settingsButton.Size = New-Object System.Drawing.Size(22, 30)
+        $settingsButton.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+        $settingsButton.FlatAppearance.BorderSize = 0
+        $settingsButton.ForeColor = [System.Drawing.Color]::White
+        $settingsButton.Add_Click({ & $openConfiguration })
+        $form.Controls.Add($settingsButton)
+
         $minimizeButton = New-Object System.Windows.Forms.Button
         $minimizeButton.Text = '-'
         $minimizeButton.AccessibleName = 'Minimize to notification area'
-        $minimizeButton.Location = New-Object System.Drawing.Point((15 + 40 * $items.Count), 2)
+        $minimizeButton.Location = New-Object System.Drawing.Point((37 + 40 * $items.Count), 2)
         $minimizeButton.Size = New-Object System.Drawing.Size(19, 16)
         $minimizeButton.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
         $minimizeButton.FlatAppearance.BorderSize = 0
@@ -181,7 +208,7 @@ try {
         $closeButton = New-Object System.Windows.Forms.Button
         $closeButton.Text = 'x'
         $closeButton.AccessibleName = 'Close widget'
-        $closeButton.Location = New-Object System.Drawing.Point((15 + 40 * $items.Count), 20)
+        $closeButton.Location = New-Object System.Drawing.Point((37 + 40 * $items.Count), 20)
         $closeButton.Size = New-Object System.Drawing.Size(19, 16)
         $closeButton.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
         $closeButton.FlatAppearance.BorderSize = 0
@@ -203,21 +230,7 @@ try {
             $showItem = $menu.Items.Add('Show widget')
             $showItem.Add_Click({ & $showWidget })
             $configureItem = $menu.Items.Add('Configure...')
-            $configureItem.Add_Click({
-                try {
-                    $configureLauncher = Join-Path $PSScriptRoot 'QuickKey-Configure.exe'
-                    if (Test-Path -LiteralPath $configureLauncher -PathType Leaf) {
-                        Start-Process -FilePath $configureLauncher -ErrorAction Stop | Out-Null
-                    }
-                    else {
-                        $scriptHost = Join-Path $env:SystemRoot 'System32\wscript.exe'
-                        Start-Process -FilePath $scriptHost -ArgumentList ('"{0}"' -f (Join-Path $PSScriptRoot 'configure-items.vbs')) -ErrorAction Stop | Out-Null
-                    }
-                }
-                catch {
-                    [System.Windows.Forms.MessageBox]::Show($form, "Could not open configuration.`n`n$($_.Exception.Message)", 'Click Copy') | Out-Null
-                }
-            })
+            $configureItem.Add_Click({ & $openConfiguration })
             $exitItem = $menu.Items.Add('Exit')
             $exitItem.Add_Click({ $form.Close() })
 

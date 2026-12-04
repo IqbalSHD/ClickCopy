@@ -3,6 +3,7 @@ $project = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Windows.Forms
 . (Join-Path $project 'items.ps1')
 . (Join-Path $project 'input.ps1')
+. (Join-Path $project 'startup.ps1')
 
 function Assert-Condition([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
@@ -39,6 +40,33 @@ if (Test-Path -LiteralPath $scratch) { throw 'Test directory already exists.' }
 New-Item -ItemType Directory -Path $scratch | Out-Null
 try {
     $path = Join-Path $scratch 'settings.json'
+    $startupDirectory = Join-Path $scratch 'startup'
+    New-Item -ItemType Directory -Path $startupDirectory | Out-Null
+    $shortcutPath = Join-Path $startupDirectory 'QuickKey.lnk'
+    Assert-Condition ((Get-ClickCopyStartupState -ProjectDirectory $project -StartupDirectory $startupDirectory) -eq 'Disabled') 'Missing startup shortcut was not disabled.'
+    Set-ClickCopyStartup -ProjectDirectory $project -StartupDirectory $startupDirectory -Enabled $true
+    Assert-Condition ((Get-ClickCopyStartupState -ProjectDirectory $project -StartupDirectory $startupDirectory) -eq 'Enabled') 'Startup shortcut was not enabled.'
+    Set-ClickCopyStartup -ProjectDirectory $project -StartupDirectory $startupDirectory -Enabled $true
+    Set-ClickCopyStartup -ProjectDirectory $project -StartupDirectory $startupDirectory -Enabled $false
+    Assert-Condition (-not (Test-Path -LiteralPath $shortcutPath)) 'Startup shortcut was not removed.'
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($shortcutPath)
+    $shortcut.TargetPath = Join-Path $project 'QuickKey.exe'
+    $shortcut.Arguments = ''
+    $shortcut.Save()
+    Assert-Condition ((Get-ClickCopyStartupState -ProjectDirectory $project -StartupDirectory $startupDirectory) -eq 'Enabled') 'EXE shortcut was not recognized.'
+    Set-ClickCopyStartup -ProjectDirectory $project -StartupDirectory $startupDirectory -Enabled $false
+    $shortcut = $shell.CreateShortcut($shortcutPath)
+    $shortcut.TargetPath = Join-Path $env:SystemRoot 'System32\notepad.exe'
+    $shortcut.Save()
+    Assert-Condition ((Get-ClickCopyStartupState -ProjectDirectory $project -StartupDirectory $startupDirectory) -eq 'Conflict') 'Unrelated shortcut was not detected.'
+    Assert-Rejected { Set-ClickCopyStartup -ProjectDirectory $project -StartupDirectory $startupDirectory -Enabled $false } 'Unrelated shortcut was removed.'
+    Assert-Rejected { Set-ClickCopyStartup -ProjectDirectory $project -StartupDirectory $startupDirectory -Enabled $true } 'Unrelated shortcut was replaced.'
+    Assert-Condition (Test-Path -LiteralPath $shortcutPath -PathType Leaf) 'Conflict shortcut was deleted.'
+    Assert-Rejected { Get-ClickCopyStartupState -ProjectDirectory $project -StartupDirectory (Join-Path $scratch 'missing') } 'Missing startup directory was accepted.'
+    Microsoft.PowerShell.Management\Remove-Item -LiteralPath $shortcutPath
+    Microsoft.PowerShell.Management\Remove-Item -LiteralPath $startupDirectory
+    Write-Output 'PASS: startup enable, disable, existing launchers and conflicts.'
     $expectedPath = Join-Path (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'QuickKey') 'settings.json'
     Assert-Condition ((Get-QuickKeyConfigPath) -eq $expectedPath) 'Public settings path is incorrect.'
     $normal = [pscustomobject]@{ Mode = 'Normal'; Button = 'Left'; Inputs = @() }
@@ -252,7 +280,7 @@ try {
     $bitmap = New-Object System.Drawing.Bitmap(14, 38)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     try {
-        foreach ($width in @(76, 116, 436)) {
+        foreach ($width in @(98, 138, 458)) {
             $form.ClientSize = New-Object System.Drawing.Size($width, 38)
             & $roundWidget $form $null
             if ($null -ne $form.Region) {
@@ -287,6 +315,29 @@ try {
         $form.Dispose()
     }
     Write-Output 'PASS: rounded widget, three-dot grip, and drag behavior.'
+    $script:configurationOpens = 0
+    $openConfiguration = { $script:configurationOpens++ }
+    $settingsClick = Get-EventBlock $widgetAst 'settingsButton' 'Add_Click'
+    $trayConfigureClick = Get-EventBlock $widgetAst 'configureItem' 'Add_Click'
+    & $settingsClick
+    & $trayConfigureClick
+    Assert-Condition ($script:configurationOpens -eq 2) 'Settings button and tray did not invoke configuration.'
+    $launcherBlock = Get-AssignedBlock $widgetAst 'openConfiguration'
+    $quotedProject = "'" + $project.Replace("'", "''") + "'"
+    $launcherBlock = [scriptblock]::Create($launcherBlock.ToString().Replace('$PSScriptRoot', $quotedProject))
+    $script:launchedFile = $null
+    $script:launchedArguments = $null
+    function Start-Process {
+        [CmdletBinding()]
+        param([string]$FilePath, [string]$ArgumentList)
+        $script:launchedFile = $FilePath
+        $script:launchedArguments = $ArgumentList
+    }
+    try { & $launcherBlock }
+    finally { Microsoft.PowerShell.Management\Remove-Item -LiteralPath 'Function:\Start-Process' }
+    Assert-Condition ($script:launchedFile -eq (Join-Path $env:SystemRoot 'System32\wscript.exe') -and
+        $script:launchedArguments -eq ('"{0}"' -f (Join-Path $project 'configure-items.vbs'))) 'Configuration launcher did not open the source configuration.'
+    Write-Output 'PASS: widget settings and tray configuration launch.'
     $legacyChecks = @($widgetAst.FindAll({
         param($node)
         $node -is [System.Management.Automation.Language.IfStatementAst] -and
@@ -420,9 +471,9 @@ try {
         param($node)
         $node -is [System.Management.Automation.Language.CatchClauseAst] -and $node.CatchTypes.Count -eq 0
     }, $true))
-    if ($genericCatches.Count -ne 1) { throw 'Save error handler not found.' }
+    if ($genericCatches.Count -ne 2) { throw 'Save error handlers not found.' }
     $saveText = $saveBlock.Extent.Text
-    $catchBody = $genericCatches[0].Body.Extent
+    $catchBody = $genericCatches[-1].Body.Extent
     $offset = $catchBody.StartOffset - $saveBlock.Extent.StartOffset
     $saveText = $saveText.Remove($offset, $catchBody.Text.Length).Insert($offset, '{ throw }')
     $confirmationNodes = @($saveBlock.FindAll({
@@ -437,6 +488,8 @@ try {
     $eventName = 'Local\QuickKeyLocalTest-' + [guid]::NewGuid().ToString()
     $saveText = $saveText.Substring(1, $saveText.Length - 2).Replace('Local\QuickKeyWidgetReload', $eventName)
     $saveHandler = [scriptblock]::Create($saveText)
+    $startupState = 'Disabled'
+    $startupCheckbox = [pscustomobject]@{ Checked = $false }
     $script:confirmationResult = [System.Windows.Forms.DialogResult]::Yes
     $restartSignal = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::AutoReset, $eventName)
     try {
@@ -444,6 +497,7 @@ try {
         $form | Add-Member ScriptMethod Close { $this.Closed = $true }
         $configuration = $legacyResult
         $fields = @([pscustomobject]@{ Text = '' }, [pscustomobject]@{ Text = '' })
+        $statuses = @([pscustomobject]@{ Text = '' }, [pscustomobject]@{ Text = '' })
         $count = [pscustomobject]@{ Value = 2 }
         $normalMode = [pscustomobject]@{ Checked = $false }
         $secretMode = [pscustomobject]@{ Checked = $true }
@@ -481,6 +535,49 @@ try {
         & $saveHandler
         $updated = Get-WidgetConfiguration -Path $path
         Assert-Condition ($restartSignal.WaitOne(0) -and $updated.CopySettings.Mode -eq 'Normal') 'Normal configuration save failed.'
+        $configuration = $updated
+        $startupCheckbox.Checked = $true
+        $script:startupRequested = $null
+        $script:startupFailure = $false
+        function Set-ClickCopyStartup {
+            param([string]$ProjectDirectory, [string]$StartupDirectory, [bool]$Enabled)
+            if ($script:startupFailure) { throw 'Simulated startup failure.' }
+            $script:startupRequested = $Enabled
+        }
+        try {
+            $startupState = 'Unavailable'
+            $startupCheckbox.Checked = $false
+            & $saveHandler
+            Assert-Condition ($null -eq $script:startupRequested -and $restartSignal.WaitOne(0)) 'Unavailable startup blocked other settings or changed startup.'
+            $startupState = 'Disabled'
+            $startupCheckbox.Checked = $true
+            & $saveHandler
+            Assert-Condition ($script:startupRequested -eq $true -and $restartSignal.WaitOne(0)) 'Enabling startup was not applied.'
+            $startupState = 'Enabled'
+            $startupCheckbox.Checked = $false
+            & $saveHandler
+            Assert-Condition ($script:startupRequested -eq $false -and $restartSignal.WaitOne(0)) 'Disabling startup was not applied.'
+            $startupState = 'Disabled'
+            $startupCheckbox.Checked = $true
+            $script:startupFailure = $true
+            $form.Closed = $false
+            $fields[0].Text = 'new synthetic value'
+            Assert-Rejected { & $saveHandler } 'Startup failure was ignored.'
+            Assert-Condition (-not $form.Closed -and -not $restartSignal.WaitOne(0) -and
+                (Get-WidgetConfiguration -Path $path).CopySettings.Mode -eq 'Normal') 'Startup failure did not preserve saved settings or restarted the widget.'
+            $script:startupFailure = $false
+            $fields[0].Text = ''
+            & $saveHandler
+            $retriedValues = @(Get-WidgetItems -Path $path)
+            Assert-Condition ($retriedValues[0] -ceq 'new synthetic value' -and
+                $restartSignal.WaitOne(0)) 'Retry after startup failure lost the newly saved value.'
+        }
+        finally {
+            Microsoft.PowerShell.Management\Remove-Item -LiteralPath 'Function:\Set-ClickCopyStartup'
+            . (Join-Path $project 'startup.ps1')
+            $startupState = 'Disabled'
+            $startupCheckbox.Checked = $false
+        }
         $baseline = Get-Content -LiteralPath $path -Raw
         $configuration = $updated
         $form.Closed = $false
@@ -534,6 +631,7 @@ try {
         $path = Join-Path $freshDirectory 'settings.json'
         try {
             $configuration = [pscustomobject]@{
+                Count = 1
                 EncryptedItems = @{}
                 CopySettings = $normal
                 IsLegacy = $false

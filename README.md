@@ -90,9 +90,10 @@ people who want the source without the compiled launchers.
    trigger**. For a secret trigger, select the required click and optionally
    record up to two additional inputs.
 4. Select **Save and restart**. The widget opens with your numbered buttons.
-5. To start Click Copy automatically at sign-in, run `install-startup.cmd` from
-   the installed or source folder. Startup is optional and occurs after you
-   sign in to Windows.
+5. To start Click Copy automatically, check **Start Click Copy when I sign in
+   to Windows** before saving. Startup is optional and occurs after sign-in.
+   You can also enable it by running `install-startup.cmd` from the installed
+   or source folder.
 
 To open the widget manually, select **Click Copy** from the Start Menu
 (**QuickKey** in v0.3.0) or run `start-widget.vbs` from a source-only folder.
@@ -103,12 +104,14 @@ To open the widget manually, select **Click Copy** from the Start Menu
 - In **Secret trigger** mode, use your chosen click while holding any
   additional inputs from the press until the mouse button is released.
 - Drag the three-dot grip to move the widget.
+- Select the gear button to open configuration.
 - Select **-** to hide it. Click its notification-area icon to show it again,
   or right-click the icon for **Show widget**, **Configure...** and **Exit**.
 - Select **x** to exit. If startup is enabled, Click Copy reopens at sign-in.
 
-To change the number of buttons, their values, or the copy mode, open
-**Configure...** from the notification-area menu or run `configure-items.vbs`.
+To change the number of buttons, their values, copy mode or startup setting,
+select the gear button, open **Configure...** from the notification-area menu
+or run `configure-items.vbs`.
 Leave a saved field blank to keep that value. To record an optional trigger
 input, select **Record input**, then press the desired key or click the
 listening button with the desired mouse button. Use **Clear** or
@@ -179,7 +182,11 @@ If you move the project, remove the old startup shortcut and run
   `settings.json` in the same folder. If both files exist, confirm the
   current settings before removing the encrypted recovery file.
 - If an existing **QuickKey** startup shortcut points to another installation,
-  remove that shortcut before installing the new one.
+  configuration disables the startup checkbox. Remove or rename that shortcut
+  and reopen configuration to change startup.
+- If startup settings are unavailable, configuration reports the error and
+  still allows other settings to be saved. If changing startup fails after
+  saving values, the values remain saved; resolve the error and retry.
 
 ## Tests
 

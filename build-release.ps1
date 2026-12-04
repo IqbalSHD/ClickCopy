@@ -63,6 +63,7 @@ $files = @(
     'items.ps1',
     'logo.png',
     'start-widget.vbs',
+    'startup.ps1',
     'widget.ico',
     'widget.ps1'
 )
