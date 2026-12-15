@@ -36,6 +36,7 @@ try {
         $form.ShowInTaskbar = $false
         $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
         $form.BackColor = [System.Drawing.Color]::FromArgb(20, 22, 27)
+        $autoPaste = New-Object QuickKeyAutoPaste($form)
         $roundWidget = {
             param($sender, $eventArgs)
             if ([ClickCopyRoundedWindow]::TryApply($sender.Handle)) {
@@ -73,6 +74,7 @@ try {
         )
 
         function Copy-WidgetValue([string]$Value) {
+            $autoPaste.Cancel()
             try {
                 [System.Windows.Forms.Clipboard]::SetText($Value)
             }
@@ -83,6 +85,19 @@ try {
                     'Click Copy',
                     [System.Windows.Forms.MessageBoxButtons]::OK,
                     [System.Windows.Forms.MessageBoxIcon]::Error
+                ) | Out-Null
+                return
+            }
+            try {
+                $autoPaste.Arm($Value)
+            }
+            catch {
+                [System.Windows.Forms.MessageBox]::Show(
+                    $form,
+                    'Copied to the clipboard, but automatic paste could not be enabled. Paste manually with Ctrl+V.',
+                    'Click Copy',
+                    [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Warning
                 ) | Out-Null
             }
         }
@@ -255,6 +270,7 @@ try {
             [System.Windows.Forms.Application]::Run($form)
         }
         finally {
+            $autoPaste.Dispose()
             $restartTimer.Stop()
             $restartTimer.Dispose()
             $tray.Visible = $false

@@ -18,9 +18,9 @@ password manager, file, or another application, interrupting the task at hand.
 ## The solution
 
 Click Copy keeps frequently reused text in one small window. Select
-a numbered button to copy its saved value, then paste it where needed. Click Copy
-helps simplify retrieval; it does not sign in to services or reconnect expired
-sessions.
+a numbered button to copy its saved value, then click an input box to paste it.
+Click Copy helps simplify retrieval; it does not sign in to services or
+reconnect expired sessions.
 
 ## Intended audience
 
@@ -36,6 +36,8 @@ see [Privacy and security](#privacy-and-security) before storing credentials.
 - A compact, draggable, always-on-top widget with a notification-area icon.
 - Normal left-click copying or an optional custom trigger consisting of a
   required mouse click and up to two additional keyboard or mouse inputs.
+- One-shot automatic paste on the next primary click outside the widget, when
+  the clicked control is recognized as editable.
 - Optional startup when the current user signs in to Windows.
 - Saved values and copy settings encrypted using Windows data protection for
   the current Windows user.
@@ -103,6 +105,10 @@ To open the widget manually, select **Click Copy** from the Start Menu
 - In **Normal copy** mode, left-click a numbered button.
 - In **Secret trigger** mode, use your chosen click while holding any
   additional inputs from the press until the mouse button is released.
+- After copying, click an editable input box to paste once. The next primary
+  click outside the widget consumes the pending paste, even if it is not an
+  editable input. Copy again to retry; choosing another numbered button replaces
+  the pending value. Manual Ctrl+V remains available.
 - Drag the three-dot grip to move the widget.
 - Select the gear button to open configuration.
 - Select **-** to hide it. Click its notification-area icon to show it again,
@@ -145,6 +151,11 @@ unlocked account may be able to access or decrypt the settings without knowing
 the trigger. Programs running as your account may also access the data,
 trigger, or clipboard. Clipboard history and synchronization may retain copied
 values.
+
+Automatic paste sends Ctrl+V to the selected input. Some applications,
+including elevated applications or controls that do not expose their editable
+state to Windows accessibility, may not support it. If the clipboard changes
+or modifier keys are held when you click, automatic paste is skipped.
 
 Lock your computer when leaving it unattended. Use an approved password
 manager and follow your organization's security policies for passwords, API
@@ -199,8 +210,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\test-release-pa
 
 The tests use temporary data and do not modify saved settings or the Startup
 folder. The package test builds and extracts the installer files without
-running setup. Verify startup and clipboard behavior separately on a Windows
-desktop; they are not exercised by these automated tests.
+running setup. Verify startup, clipboard, and cross-application automatic paste
+behavior separately on a Windows desktop.
 
 ## License
 

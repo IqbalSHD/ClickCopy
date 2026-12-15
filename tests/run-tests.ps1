@@ -269,6 +269,23 @@ try {
     finally { $hiddenForm.Dispose() }
     Write-Output 'PASS: Enter, arrows, modifier sides and standard mouse codes decode.'
 
+    $pasteForm = New-Object System.Windows.Forms.Form
+    $autoPaste = New-Object QuickKeyAutoPaste($pasteForm)
+    try {
+        Assert-Condition (-not $autoPaste.Armed) 'Automatic paste started armed.'
+        $autoPaste.Arm('first')
+        Assert-Condition $autoPaste.Armed 'Copy did not arm automatic paste.'
+        $autoPaste.Arm('second')
+        Assert-Condition $autoPaste.Armed 'A second copy did not replace the pending paste.'
+        $autoPaste.Cancel()
+        Assert-Condition (-not $autoPaste.Armed) 'Cancel did not disarm automatic paste.'
+    }
+    finally {
+        $autoPaste.Dispose()
+        $pasteForm.Dispose()
+    }
+    Write-Output 'PASS: automatic paste can be armed, replaced and cancelled.'
+
     $tokens = $null; $errors = $null
     $widgetAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project 'widget.ps1'), [ref]$tokens, [ref]$errors)
     if ($errors.Count -ne 0) { throw ($errors | Out-String) }
