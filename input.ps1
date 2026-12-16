@@ -219,7 +219,7 @@ public sealed class QuickKeyAutoPaste : IDisposable
                 ((ValuePattern)pattern).Current.IsReadOnly) return;
 
             AutomationElement clicked = AutomationElement.FromPoint(new System.Windows.Point(clickPoint.X, clickPoint.Y));
-            while (clicked != null && !AutomationElement.Compare(clicked, focused))
+            while (clicked != null && !clicked.Equals(focused))
                 clicked = TreeWalker.ControlViewWalker.GetParent(clicked);
             if (clicked == null || GetAncestor(GetForegroundWindow(), GA_ROOT) != targetWindow ||
                 !Clipboard.ContainsText() || Clipboard.GetText() != copiedValue) return;
